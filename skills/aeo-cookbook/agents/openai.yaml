@@ -1,0 +1,4 @@
+interface:
+  display_name: "AEO Cookbook"
+  short_description: "See who AI recommends and check the sources"
+  default_prompt: "Use $aeo-cookbook to check one question my customers ask and show me what to improve first."

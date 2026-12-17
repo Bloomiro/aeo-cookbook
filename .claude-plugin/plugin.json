@@ -1,0 +1,11 @@
+{
+  "name": "aeo-cookbook",
+  "version": "1.4.1",
+  "description": "15 practical recipes for getting your business mentioned, cited and recommended by AI.",
+  "author": {
+    "name": "Bloomiro",
+    "url": "https://bloomiro.com/"
+  },
+  "homepage": "https://github.com/Bloomiro/aeo-cookbook",
+  "license": "MIT"
+}

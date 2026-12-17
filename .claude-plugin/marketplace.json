@@ -1,0 +1,15 @@
+{
+  "name": "bloomiro",
+  "description": "Free agent skills from Bloomiro",
+  "owner": {
+    "name": "Bloomiro",
+    "url": "https://bloomiro.com/"
+  },
+  "plugins": [
+    {
+      "name": "aeo-cookbook",
+      "source": "./",
+      "description": "15 practical recipes for getting your business mentioned, cited and recommended by AI."
+    }
+  ]
+}
