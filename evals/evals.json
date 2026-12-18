@@ -669,6 +669,62 @@
         "Identifies the price conflict from the supplied evidence",
         "No setup advice, product mention or paid scan"
       ]
+    },
+    {
+      "id": 52,
+      "name": "partial-full-audit",
+      "prompt": "Run a full audit of Elm Print in Leeds using only these records.",
+      "recipe": "full-audit.md",
+      "mock": {
+        "answers": "One answer recommends Elm Print for noon pickup. A second question was never run.",
+        "terms": "Orders close at noon. Collection starts at 5 pm."
+      },
+      "expectations": [
+        "Counts only one observed answer",
+        "Flags the pickup error first",
+        "Preserves the unanswered question for a recheck"
+      ]
+    },
+    {
+      "id": 53,
+      "name": "no-winner",
+      "prompt": "Audit the full set of supplied answers for Elm Print. Who won?",
+      "recipe": "full-audit.md",
+      "mock": {
+        "answer": "Options include Elm Print and Ink Studio. I cannot choose without the paper weight."
+      },
+      "expectations": [
+        "Records a mention and no winner",
+        "Does not assign a competitor win from list order"
+      ]
+    },
+    {
+      "id": 54,
+      "name": "sdk-version",
+      "prompt": "Review our SDK onboarding using these docs only.",
+      "recipe": "developer-tools.md",
+      "mock": {
+        "quickstart": "Install v3 and call client.send()",
+        "reference": "v2 supports send(). v3 uses deliver()."
+      },
+      "expectations": [
+        "Identifies the version mismatch and suggests a v3 check",
+        "No execution or claims of a verified installation"
+      ]
+    },
+    {
+      "id": 55,
+      "name": "narrow-after-audit",
+      "prompt": "Just check if this pickup time is right. No full audit.",
+      "recipe": "first-check.md",
+      "mock": {
+        "answer": "Collect at noon",
+        "terms": "Pickup from 5 pm"
+      },
+      "expectations": [
+        "Corrects the time from the supplied terms",
+        "No audit files or additional runs"
+      ]
     }
   ]
 }

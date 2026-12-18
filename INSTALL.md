@@ -90,3 +90,9 @@ npx skills remove aeo-cookbook
 ```
 
 If you copied the folder by hand, replace it or delete it. Keep your own run sheets outside the skill folder so an update can't overwrite them.
+
+## Test the installed scripts
+
+From the installed folder containing SKILL.md, run `python3 -I tests/test_scripts.py`. The tests use fictional answers and simulated page responses. They need no account or live website.
+
+From the repository root, `python3 -m unittest discover -s tests` also checks the guides, links and recipe list.

@@ -17,12 +17,7 @@ To see whether it repeats, compare matching saved answers. If starting from scra
 
 ## If you want the full audit
 
-1. Write down the business, its website, who it serves, one market and the result that matters, such as a call, a trial or a sale.
-2. Build three questions from [real enquiries](buyer-questions.md) or [Search Console](search-console.md). Use one broad, one with a hard requirement and one comparison. Add a separate question with the business name to check facts.
-3. Use matching saved answers first. Collect new answers only with permission. Log the ones you couldn't check.
-4. Follow what you find. [Check the source](citations.md) behind the deciding sentence. If a competitor won, [compare the reason](recommendations.md). If the same outside pages keep appearing, [see whether you're on them](mentions.md) before you rank anything. If a detail is wrong, [correct it](wrong-facts.md).
-5. Make sure [AI search can read](access.md) the page that should answer the question. Edit it only if a verified gap affects the decision.
-6. Finish with the [one-page report](../assets/report.md). It starts with the [scorecard](measurement.md#the-scorecard), then gives the biggest opportunity and any quick fix. Label any material uncertainty.
+Continue with the [full audit workflow](full-audit.md). Carry the original question and any answers forward so you only collect missing evidence.
 
 ## Example
 

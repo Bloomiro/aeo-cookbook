@@ -6,7 +6,7 @@ Built by [Bloomiro](https://bloomiro.com/) and available as a free agent skill f
 
 AEO stands for answer engine optimization. Find out which businesses AI assistants recommend, which sources they cite and what they get wrong about yours. Made for SaaS, online shops and local services.
 
-Run a full audit or [see what ChatGPT searched for](skills/aeo-cookbook/references/fan-out.md) before it answered a specific question.
+Run a [full audit](skills/aeo-cookbook/references/full-audit.md) or [see what ChatGPT searched for](skills/aeo-cookbook/references/fan-out.md) before it answered a specific question.
 
 [Install the skill](#install-the-skill) · [Browse all 15 recipes](#find-a-recipe) · [Check the research](RESEARCH.md)
 
@@ -140,7 +140,13 @@ For a [structured data check](skills/aeo-cookbook/references/structured-data.md)
 
 It can also [count your run sheet](skills/aeo-cookbook/scripts/scorecard.py). You get the results for each assistant, the brands named most, and the questions and outside pages behind the answers that leave you out.
 
-Full audits use the same [one-page report](skills/aeo-cookbook/assets/report.md). It opens with the numbers and ranks gaps by how many answers they touch.
+## Run a full audit
+
+> Run a full AEO audit for [website] for [buyer] in [market]. Use the answers I have, show which questions are still open and give me the first change to make and how to verify it.
+
+The [full audit](skills/aeo-cookbook/references/full-audit.md) follows buyers from discovery to a decision. It checks why a competitor was suggested, verifies key claims and separates missing evidence from missed recommendations. For a developer product, it also [checks the path from the docs to a working example](skills/aeo-cookbook/references/developer-tools.md).
+
+Start with the [one-page report](skills/aeo-cookbook/assets/report.md). Keep the questions, answer records and supporting evidence for a repeat check. With only a website, you get a page review and questions to test. Scores require observed answers.
 
 ## Measure the results
 
