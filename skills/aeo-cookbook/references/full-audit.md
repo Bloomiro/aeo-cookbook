@@ -8,6 +8,10 @@ Identify the business, its official domains, the buyer, market, language and out
 
 Inventory supplied answers, current public pages and any permitted [saved scans](bloomiro.md). Record the period, assistants and settings actually available. A full audit request alone gives no permission to buy runs, start new chats, publish, contact anyone or edit a site.
 
+### Check who else has the name
+
+Search the business name on its own, then with its category and its town or market. List any other company, product, place or person with the same or a similar name, with its website and what it does. If you find one, check every answer for mix-ups, and say near the top of the report which one is bigger in search results. An answer that gives the other company's facts as this business's is a `wrong_fact`. An answer plainly about the other company isn't a mention. Write `same name: [other company]` in its note. Suggest one plain description of the business that the site, profiles and directories can all use word for word, such as "Lumen, the booking app for UK dog groomers", so assistants can tell the two apart. If nothing turns up, say that you checked.
+
 ## Cover the buying decision
 
 Start with [real enquiries](buyer-questions.md) or [Search Console queries](search-console.md). Here is a fictional example for a print shop.
@@ -19,7 +23,9 @@ Start with [real enquiries](buyer-questions.md) or [Search Console queries](sear
 | Choose | Which Leeds printer can check my file before I pay? | Proofing terms and cost |
 | Verify a claim | Does Elm Print check files for free? | Current terms for that service |
 
-Keep questions naming the business in a separate accuracy check. Add budget, alternatives, local or technical questions when they could change the shortlist. If buyers and the industry use different terms, write a [matched pair](everyday-words.md) for the main requirements, changing only the wording. Stop expanding when each distinct buying requirement is covered or marked missing. Avoid padding the set with paraphrases.
+A full audit needs **15 to 25 discovery questions** that don't name the business, plus **3 to 5 questions that do**, such as its price, a key feature and how it compares with a rival. Keep those in a separate accuracy check. Use fewer discovery questions only when the business really has fewer distinct buying requirements, and say why. Mix [everyday words and trade words](everyday-words.md), with a matched pair for each main requirement where the two differ. Narrow requests don't need any of this.
+
+Add budget, alternatives, local or technical questions when they could change the shortlist. Stop when each distinct buying requirement is covered or marked missing. Never pad the set with paraphrases to reach a number.
 
 ## Account for each question
 
@@ -44,7 +50,7 @@ For example, Elm Print accepts orders before noon but promises pickup at 5 pm. A
 
 Use the [ranking rules](../SKILL.md#pick-the-biggest-win). Put buyer harm first, then count unique eligible answers and questions affected by each fix. The gap reasons show which kind of fix each group needs. Show the evidence behind the top choice. When the evidence is weak, recommend a verification step. Leave out speculative work.
 
-Use the [one-page report](../assets/report.md). Add supporting detail only where it changes a decision. For each additional finding give the affected question, evidence, uncertainty, owner, exact change and completion check. If two fixes compete, explain why the second can wait. If nothing warrants a change, say what evidence would reopen the question. Draft fixes only when asked, using the [drafting guide](draft-fixes.md). If there's no count of AI referrals yet, suggest [starting one](ai-referrals.md) before anything ships.
+Use the [one-page report](../assets/report.md). Add supporting detail only where it changes a decision. For each additional finding give the affected question, evidence, uncertainty, owner, exact change and completion check. If two fixes compete, explain why the second can wait. If nothing warrants a change, say what evidence would reopen the question. For a full audit, draft one ready-to-use fix for each of the top 3 gaps, following the [drafting guide](draft-fixes.md), or fewer if fewer gaps are verified. Drafts stay in the audit folder for review. If there's no count of AI referrals yet, suggest [starting one](ai-referrals.md) before anything ships.
 
 For a reusable audit, save the relevant files below in a new private folder in the user's working directory, unless they requested chat only. Keep the folder outside public repositories. Keep earlier runs intact.
 
@@ -55,7 +61,7 @@ For a reusable audit, save the relevant files below in a new private folder in t
 | runs.csv | Existing run sheet, one row per observed answer |
 | evidence.md | Run IDs, dated links, short supporting quotes and conflicting facts |
 | improvements.md | Ranked actions and acceptance checks, if any |
-| fixes/ | Drafts the user asked for, one file each, in ranked order |
+| fixes/ | One draft for each of the top 3 gaps, or the ones the user picked, in ranked order |
 | recheck.md | Exact prompts, settings, baseline, referral baseline, shipped fixes with dates, review trigger and what would count as improvement |
 
 Before finishing, reconcile the report with the run IDs. Can someone tell what was never checked, reproduce each count and repeat the [same test](recheck.md)? Verify the edit separately from any later change in recommendations.

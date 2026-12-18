@@ -6,12 +6,13 @@ A new business can't rely on people knowing its name. It can publish an answer b
 
 ## Try it
 
-1. Find a comparison that comes up in several answers or [ChatGPT searches](fan-out.md). Pick one that's hard to settle from the pages already out there.
-2. Write down the one question that changes the winner. Check every option against it using public sources, and note the date. Leave gaps blank.
-3. Add something the reader can use straight away, such as the full cost for the same order, a tested compatibility table or a side-by-side policy check.
-4. Say clearly which option is yours. Include who should choose someone else.
-5. Check whether a page you already have could hold the answer. Don't make a page for every pair of brands.
-6. After publishing, ask the original question again without your name. Track citations and recommendations separately.
+1. Search your name on its own and with your category. If another company, product or person shares it, assistants may mix you up or describe them instead. Pick one plain description, such as "Fernhill, the joinery workshop in Bath", and use it word for word on your homepage, profiles and directory listings.
+2. Find a comparison that comes up in several answers or [ChatGPT searches](fan-out.md). Pick one that's hard to settle from the pages already out there.
+3. Write down the one question that changes the winner. Check every option against it using public sources, and note the date. Leave gaps blank.
+4. Add something the reader can use straight away, such as the full cost for the same order, a tested compatibility table or a side-by-side policy check.
+5. Say clearly which option is yours. Include who should choose someone else.
+6. Check whether a page you already have could hold the answer. Don't make a page for every pair of brands.
+7. After publishing, ask the original question again without your name. Track citations and recommendations separately.
 
 **Don't write a "best" list with yourself at number one.** Google's AI Overviews can cite a list like that and still recommend the competitors named in it.
 

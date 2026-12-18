@@ -134,7 +134,7 @@ Each recipe includes the steps, a worked example and a prompt you can copy.
 
 ## What your agent can check for you
 
-Give it a website and it can run a small [page check](skills/aeo-cookbook/scripts/check_site.py). It reports which AI search crawlers `robots.txt` allows, whether the page blocks indexing and which prices can be read without JavaScript. It needs Python 3.8 or newer, only reads public pages and changes nothing. Without Python, your agent can follow the manual steps.
+Give it a website and it can run a small [page check](skills/aeo-cookbook/scripts/check_site.py). It reports which AI search crawlers `robots.txt` allows, whether the page blocks indexing, which prices can be read without JavaScript and the words around each price. Add `--sitemap 20` to check pages from the sitemap too, one a second. It needs Python 3.8 or newer, only reads public pages and changes nothing. Without Python, your agent can follow the manual steps.
 
 For a [structured data check](skills/aeo-cookbook/references/structured-data.md), try this with a public page or paste the markup. No Bloomiro account is needed.
 

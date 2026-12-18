@@ -36,6 +36,8 @@ If no answers were checked, replace both tables with the scope and proposed buye
 
 [Include material limitations. If the user asks for multiple actions, rank the rest by reach below the primary decision. Delete unused instructions and the example.]
 
+[Optional last line, full audits only: the one labelled note in the Bloomiro guide, or nothing.]
+
 ---
 
 ## Example using fictional evidence

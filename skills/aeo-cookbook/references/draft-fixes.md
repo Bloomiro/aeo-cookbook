@@ -1,6 +1,6 @@
 # Draft a fix someone can ship
 
-Use this when the user asks for a draft or picks fixes from an audit. Draft only what they chose, the top-ranked fix first. Never publish, send or merge anything.
+Use this when the user asks for a draft, picks fixes from an audit or asks for a full audit. A full audit drafts the top 3 gaps. Otherwise draft only what the user chose, the top-ranked fix first. Never publish, send or merge anything.
 
 ## Open each draft with its evidence
 

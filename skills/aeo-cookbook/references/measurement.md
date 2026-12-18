@@ -13,13 +13,13 @@ Copy the [run sheet](../assets/runs.csv) into your own folder. One row is one an
 | mentioned | yes if the answer names the business |
 | cited | yes if the answer links to the business's own website |
 | recommended | yes if it suggests this business for this buyer |
-| recommended_instead | Who it suggested if it wasn't you |
-| brands_named | Every business the answer names, including yours |
+| recommended_instead | Who it suggested if it wasn't you, or `none` if it suggested nobody |
+| brands_named | Every business the answer names, including yours, or `none` if it names none |
 | correct | no if any fact about the business is wrong |
 | source | The link behind the deciding detail |
 | all_sources | Every link in the answer |
 | searches | The [searches you saw](fan-out.md), or unknown |
-| note | Anything worth remembering |
+| note | Anything worth remembering. Start with `same name:` if the answer describes another company with your name |
 | wording | `trade` or `everyday`, if the question is one of a [matched pair](everyday-words.md) |
 | pair | The same short name on both versions of that pair |
 | gap | Why the answer didn't recommend the business, from [the list below](#why-an-answer-left-you-out) |
@@ -44,7 +44,7 @@ Every answer to a question without the business name that doesn't recommend the 
 | `not_seen` | Neither names nor links to the business, and recommends someone else | [Check the outside pages](mentions.md) |
 | `unknown` | Too little of the answer was saved to tell | Collect it again if it could change the decision |
 
-Use `cannot_serve` only after checking the business's own terms. Never use it to explain away a gap you haven't verified. If the `gap` column is empty, the scorecard works the label out from the other columns where it can, and says how many labels it worked out.
+Use `cannot_serve` only after checking the business's own terms. Never use it to explain away a gap you haven't verified. If the `gap` column is empty, the scorecard works the label out from the other columns where it can and says how many it worked out. It never works out `cannot_serve`. It reads `none` in `recommended_instead` as `no_winner`, and marks a blank as "not worked out" rather than guessing. Answers marked `cannot_serve` stay out of the outside-pages count.
 
 ## Count them
 

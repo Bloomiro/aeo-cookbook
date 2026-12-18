@@ -129,6 +129,72 @@ class PageCheck(unittest.TestCase):
         self.assertEqual(check_site.plain("https://bücher.example/café?q=a b#x"),
                          "https://xn--bcher-kva.example/caf%C3%A9?q=a%20b")
 
+    def test_shop_pages_are_suggested(self):
+        got = self.page('<a href="/products/wool-runner">Runner</a><a href="/collections/mens">Men</a>'
+                        '<a href="/workshop-blog/news/x">News</a><a href="/careers">Jobs</a>')
+        self.assertIn("https://shop.example/products/wool-runner", got["pages_to_read_next"])
+        self.assertIn("https://shop.example/collections/mens", got["pages_to_read_next"])
+        self.assertNotIn("https://shop.example/careers", got["pages_to_read_next"])
+
+    def test_one_section_cannot_crowd_out_the_rest(self):
+        menu = "".join(f'<a href="/collections/c{n}">C</a>' for n in range(20))
+        got = self.page(menu + '<a href="/pages/returns">Returns</a><a href="/help">Help</a>')
+        self.assertEqual(len(got["pages_to_read_next"]), 15)
+        self.assertIn("https://shop.example/pages/returns", got["pages_to_read_next"][:3])
+        self.assertIn("https://shop.example/help", got["pages_to_read_next"][:3])
+
+    def test_prices_keep_their_billing_words(self):
+        got = self.page("<p>Pro costs $199 a month, billed annually.</p><p>Or $329 billed monthly.</p>")
+        self.assertEqual(got["prices_before_javascript"], ["$199", "$329"])
+        self.assertTrue(any("$199 a month, billed annually" in c for c in got["prices_in_context"]))
+        self.assertTrue(any("$329 billed monthly" in c for c in got["prices_in_context"]))
+
+    def test_llms_txt_is_a_fact(self):
+        replies = {"/llms.txt": (200, "# Shop\n- [Pricing](/pricing)")}
+        def fetch(url):
+            for end, (status, text) in replies.items():
+                if url.endswith(end):
+                    return {"status": status, "url": url, "headers": [], "text": text}
+            if url.endswith("/robots.txt"):
+                return {"status": 404, "url": url, "headers": [], "text": ""}
+            return {"status": 200, "url": url, "headers": [], "text": "<p>Hi</p>"}
+        with mock.patch.object(check_site, "fetch", fetch):
+            self.assertEqual(check_site.check("https://shop.example/")["llms_txt"], "present")
+            replies["/llms.txt"] = (404, "")
+            self.assertEqual(check_site.check("https://shop.example/")["llms_txt"], "missing")
+            replies["/llms.txt"] = (200, "<html>Not found</html>")
+            self.assertEqual(check_site.check("https://shop.example/")["llms_txt"], "missing")
+            replies["/llms.txt"] = (503, "")
+            self.assertEqual(check_site.check("https://shop.example/")["llms_txt"], "unknown")
+
+    def test_robots_and_llms_read_once_per_site(self):
+        calls = []
+        def fetch(url):
+            calls.append(url)
+            return {"status": 200, "url": url, "headers": [], "text": "<p>Hi</p>"}
+        seen = {}
+        with mock.patch.object(check_site, "fetch", fetch):
+            check_site.check("https://shop.example/a", seen=seen)
+            check_site.check("https://shop.example/b", seen=seen)
+        self.assertEqual(sum(u.endswith("/robots.txt") for u in calls), 1)
+        self.assertEqual(sum(u.endswith("/llms.txt") for u in calls), 1)
+
+    def test_sitemap_follows_an_index_and_stops_at_the_limit(self):
+        files = {
+            "https://shop.example/robots.txt": "User-agent: *\nSitemap: https://shop.example/index.xml\n",
+            "https://shop.example/index.xml": "<sitemapindex><sitemap><loc>https://shop.example/a.xml</loc></sitemap></sitemapindex>",
+            "https://shop.example/a.xml": "<urlset><url><loc> https://shop.example/p/1 </loc><lastmod>2026-12-01</lastmod></url>"
+                                          "<url><loc>https://shop.example/p/2?a=1&amp;b=2</loc></url><url><loc>https://shop.example/p/3</loc></url></urlset>",
+        }
+        def fetch(url):
+            return {"status": 200 if url in files else 404, "url": url, "headers": [], "text": files.get(url, "")}
+        with mock.patch.object(check_site, "fetch", fetch):
+            got = check_site.sitemap("https://shop.example", 2, pause=0)
+            self.assertEqual(got["pages"], ["https://shop.example/p/1", "https://shop.example/p/2?a=1&b=2"])
+            self.assertEqual(got["entries_with_lastmod"], 1)
+            files.pop("https://shop.example/robots.txt")
+            self.assertEqual(check_site.sitemap("https://shop.example", 5, pause=0), {"read": [], "pages": []})
+
     def test_failures_are_unknown_not_blocked(self):
         got = self.page("", robots_status=503, status=403)
         self.assertFalse(got["read"])
@@ -210,8 +276,10 @@ class Scorecard(unittest.TestCase):
         self.assertEqual(scorecard.gap(self.row("1", cited="yes", **rival))[0], "cited_not_chosen")
         self.assertEqual(scorecard.gap(self.row("1", mentioned="yes", **rival))[0], "named_not_chosen")
         self.assertEqual(scorecard.gap(self.row("1", **rival))[0], "not_seen")
-        self.assertEqual(scorecard.gap(self.row("1", mentioned="unknown", **rival))[0], "unknown")
-        self.assertEqual(scorecard.gap(self.row("1")), ("unknown", True))
+        self.assertEqual(scorecard.gap(self.row("1", mentioned="unknown", **rival))[0], "not worked out")
+        self.assertEqual(scorecard.gap(self.row("1")), ("not worked out", True))
+        self.assertEqual(scorecard.gap(self.row("1", recommended_instead="None")), ("no_winner", True))
+        self.assertEqual(scorecard.gap(self.row("1", gap="unknown")), ("unknown", False))
 
     def test_gap_table_skips_branded_questions(self):
         rows = [self.row("1", recommended_instead="Fir"), self.row("2", gap="no_winner", question="who fits floors"),
@@ -220,6 +288,35 @@ class Scorecard(unittest.TestCase):
         self.assertIn("2 answers didn't recommend you. Worked out from the other columns: 1.", got)
         self.assertIn("| no_winner | 1 | 1 |", got)
         self.assertIn("| not_seen | 1 | 1 |", got)
+
+    def test_cannot_serve_is_never_worked_out(self):
+        for values in ({}, {"recommended_instead": "Fir"}, {"recommended_instead": "none"}, {"correct": "yes"}):
+            self.assertNotEqual(scorecard.gap(self.row("1", **values))[0], "cannot_serve")
+
+    def test_rows_not_worked_out_are_listed_not_guessed(self):
+        got = scorecard.report([self.row("1"), self.row("2", recommended_instead="Fir")], "Acme")
+        self.assertIn("Worked out from the other columns: 1.", got)
+        self.assertIn("| not worked out | 1 | 1 |", got)
+        self.assertIn("| not_seen | 1 | 1 |", got)
+
+    def test_outside_pages_skip_cannot_serve_and_branded_rows(self):
+        link = "https://directory.example/cleaners"
+        rows = [self.row("1", all_sources=link, recommended_instead="Fir"),
+                self.row("2", all_sources=link, gap="cannot_serve", question="office cleaning"),
+                self.row("3", all_sources=link, question="Acme vs Fir"),
+                self.row("4", all_sources=link, recommended_instead="Fir", question="end of tenancy clean")]
+        got = scorecard.report(rows, "Acme")
+        self.assertIn("| directory.example/cleaners | 2 | 2 | 2 |", got)
+
+    def test_answer_naming_no_brands_counts(self):
+        rows = [self.row("1", brands_named="Fir ; Oak"), self.row("2", brands_named="none"), self.row("3")]
+        got = scorecard.report(rows, "Acme")
+        self.assertIn("| Fir | 1 of 2 |", got)
+        self.assertNotIn("| none |", got.lower())
+
+    def test_same_name_answers_are_flagged(self):
+        got = scorecard.report([self.row("1", note="same name: Acme Corp (anvils)"), self.row("2")], "Acme")
+        self.assertIn("1 answer(s) described another company with the same name", got)
 
     def test_wording_compares_matched_pairs_only(self):
         rows = [self.row("1", wording="trade", pair="sso", mentioned="yes"),

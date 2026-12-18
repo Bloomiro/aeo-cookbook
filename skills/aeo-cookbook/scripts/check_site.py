@@ -2,21 +2,24 @@
 """Read public pages and report what a search crawler could use.
 
     python3 check_site.py https://example.com/pricing --find "single sign-on"
+    python3 check_site.py https://example.com --sitemap 20
 
 Standard library only, Python 3.8 or newer. It sends plain GET requests, changes
 nothing and never pretends to be another crawler. It can't see firewall rules,
 index status or what an assistant says about a business.
 """
 import argparse
+import html
 import json
 import re
 import sys
+import time
 import urllib.error
 import urllib.request
 from html.parser import HTMLParser
 from urllib.parse import parse_qsl, urlencode, quote, urljoin, urlsplit, urlunsplit
 
-AGENT = "AEO-Cookbook-Check/1.1"
+AGENT = "AEO-Cookbook-Check/1.2"
 LIMIT = 5_000_000
 BOTS = {
     "search": ["OAI-SearchBot", "Claude-SearchBot", "PerplexityBot", "Googlebot", "Bingbot"],
@@ -24,7 +27,7 @@ BOTS = {
 }
 BUYER_PAGES = re.compile(
     r"agents?\b|precios|tarifas|preise|pric|plan|cost|quote|book|contact|about|service|area|location|deliver|shipping|return|"
-    r"faq|help|feature|integrat|security|compar|\breviews?\b|opening|hours", re.I)
+    r"faq|help|feature|integrat|security|compar|\breviews?\b|opening|hours|products?|shop|collections?|items?\b", re.I)
 PRICE = re.compile(r"(?:[$£€]\s?\d[\d,.]*\d|[$£€]\s?\d|\b\d[\d,.]*\s?(?:€|USD|EUR|GBP)\b)")
 SKIP = {"script", "style", "noscript", "template", "svg"}
 INLINE = {"a", "abbr", "b", "bdi", "cite", "code", "data", "em", "font", "i", "mark", "s",
@@ -275,7 +278,75 @@ def inspect_json_ld(blocks, text, details=False):
     return report
 
 
-def check(url, find=(), schema=False):
+def spread(links):
+    """Take one link from each section in turn, so a long product menu can't crowd out help or returns."""
+    sections = {}
+    for link in links:
+        sections.setdefault(urlsplit(link).path.strip("/").split("/")[0], []).append(link)
+    order = []
+    while any(sections.values()):
+        for group in sections.values():
+            if group:
+                order.append(group.pop(0))
+    return order
+
+
+def price_context(text, limit=10):
+    """Each price with the words around it, so billing period and plan stay attached."""
+    found = []
+    for match in PRICE.finditer(text):
+        start, end = max(0, match.start() - 60), min(len(text), match.end() + 60)
+        before, after = text[start:match.start()], text[match.end():end]
+        if start:  # don't start or end on half a word
+            before = before.split(" ", 1)[-1]
+        if end < len(text):
+            after = after.rsplit(" ", 1)[0]
+        snippet = tidy(before + match.group() + after)
+        if snippet not in found:
+            found.append(snippet)
+        if len(found) == limit:
+            break
+    return found
+
+
+def llms_txt(origin):
+    reply = fetch(origin + "/llms.txt")
+    if reply["status"] == 200 and reply["text"].lstrip()[:1] != "<":
+        return "present"
+    if reply["status"] in (200, 404, 410):
+        return "missing"
+    return "unknown"
+
+
+def sitemap(origin, limit, pause=1.0):
+    """Read up to `limit` page addresses from the site's sitemaps, politely."""
+    robots = fetch(origin + "/robots.txt")
+    queue = re.findall(r"(?im)^\s*sitemap:\s*(\S+)", robots["text"]) if robots["status"] == 200 else []
+    queue = queue or [origin + "/sitemap.xml"]
+    seen, pages, dated, read = set(), [], 0, []
+    while queue and len(read) < 5 and len(pages) < limit:
+        address = queue.pop(0)
+        if address in seen:
+            continue
+        seen.add(address)
+        time.sleep(pause)
+        reply = fetch(address)
+        if reply["status"] != 200:
+            continue
+        read.append(address)
+        text = reply["text"]
+        locations = [html.unescape(tidy(x)) for x in re.findall(r"<loc>\s*(.*?)\s*</loc>", text, re.S)]
+        if re.search(r"<sitemapindex", text, re.I):
+            queue.extend(locations)
+            continue
+        dated += len(re.findall(r"<lastmod>", text))
+        for loc in locations:
+            if len(pages) < limit and loc not in pages:
+                pages.append(loc)
+    return {"read": read, "pages": pages, "entries_with_lastmod": dated} if read else {"read": [], "pages": []}
+
+
+def check(url, find=(), schema=False, seen=None):
     if "://" not in url:
         url = "https://" + url
     if urlsplit(url).scheme not in ("http", "https") or not urlsplit(url).netloc:
@@ -286,7 +357,11 @@ def check(url, find=(), schema=False):
     path = quote(parts.path or "/", safe="/%:@!$&'()*+,;=~") + (f"?{parts.query}" if parts.query else "")
     result = {"url": url, "final_url": reply["url"], "status": reply["status"], "read": False}
 
-    robots = fetch(origin + "/robots.txt")
+    seen = {} if seen is None else seen
+    if origin not in seen:
+        seen[origin] = {"robots": fetch(origin + "/robots.txt"), "llms": llms_txt(origin)}
+    robots = seen[origin]["robots"]
+    result["llms_txt"] = seen[origin]["llms"]
     if robots["status"] == 200:
         groups = parse_robots(robots["text"])
         looks_like_html = robots["text"].lstrip()[:1] == "<"
@@ -361,8 +436,9 @@ def check(url, find=(), schema=False):
         "json_ld": inspect_json_ld(page.blocks, text, schema),
         "words_before_javascript": len(text.split()),
         "prices_before_javascript": list(dict.fromkeys(PRICE.findall(text)))[:20],
+        "prices_in_context": price_context(text),
         "found_before_javascript": {phrase: tidy(phrase).lower() in text.lower() for phrase in find},
-        "pages_to_read_next": links[:15],
+        "pages_to_read_next": spread(links)[:15],
     })
     if result["words_before_javascript"] < 50:
         result["note"] = "Very little text. The page may need JavaScript, or it may be a bot check. Open it and look."
@@ -379,10 +455,24 @@ def main():
     parser.add_argument("--find", action="append", default=[], metavar="TEXT",
                         help="exact words to look for before JavaScript runs; repeat for more")
     parser.add_argument("--schema", action="store_true", help="show JSON-LD entities and compare facts with HTML text")
+    parser.add_argument("--sitemap", type=int, default=0, metavar="N",
+                        help="also check up to N pages (at most 50) listed in the first site's sitemap, one a second")
     args = parser.parse_args()
-    results = [check(url, args.find, args.schema) for url in args.urls[:10]]
+    seen = {}
+    results = [check(url, args.find, args.schema, seen) for url in args.urls[:10]]
+    extra = {}
+    if args.sitemap > 0 and results[0].get("final_url"):
+        parts = urlsplit(results[0]["final_url"])
+        extra = sitemap(f"{parts.scheme}://{parts.netloc}", min(args.sitemap, 50))
+        done = {r.get("final_url", "").rstrip("/") for r in results} | {u.rstrip("/") for u in args.urls}
+        for address in extra["pages"]:
+            if address.rstrip("/") not in done:
+                time.sleep(1)
+                results.append(check(address, args.find, args.schema, seen))
     print(json.dumps({
         "pages": results,
+        **({"sitemap": extra} if args.sitemap > 0 else {}),
+        "llms_txt_note": "Present or missing is a fact, not a problem. Google says its AI features don't use it.",
         "not_checked": ["firewall and CDN rules", "whether the page is indexed",
                         "text added by JavaScript", "what any assistant says"],
     }, indent=2, ensure_ascii=True))

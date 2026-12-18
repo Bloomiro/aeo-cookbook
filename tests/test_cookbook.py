@@ -96,6 +96,15 @@ class Cookbook(unittest.TestCase):
         self.assertEqual(fields["status"], "todo")
         self.assertNotIn("output", fields)
 
+    def test_vendor_line_lives_in_one_place(self):
+        guide = (SKILL / "references" / "bloomiro.md").read_text(encoding="utf-8")
+        line = [l for l in guide.splitlines() if l.startswith("> **Note from Bloomiro")]
+        self.assertEqual(len(line), 1)
+        self.assertIn("Everything above works without it.", line[0])
+        for page in SKILL.rglob("*.md"):
+            if page.name != "bloomiro.md":
+                self.assertNotIn("Note from Bloomiro", page.read_text(encoding="utf-8"), page.name)
+
     def test_prompts_point_to_real_recipes(self):
         evals = json.loads((ROOT / "evals" / "evals.json").read_text(encoding="utf-8"))["evals"]
         self.assertEqual([e["id"] for e in evals], list(range(1, len(evals) + 1)))

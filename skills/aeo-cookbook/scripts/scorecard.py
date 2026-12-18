@@ -17,6 +17,8 @@ from urllib.parse import parse_qsl, urlencode, urlsplit
 FIELDS = ("mentioned", "cited", "recommended")
 MIXABLE = ("model", "market", "language", "settings")
 GAPS = ("wrong_fact", "cannot_serve", "no_winner", "cited_not_chosen", "named_not_chosen", "not_seen", "unknown")
+NOT_WORKED_OUT = "not worked out"
+NONE = "none"
 WORDINGS = ("trade", "everyday")
 
 
@@ -30,7 +32,12 @@ def answer(row, name):
 
 
 def items(text):
-    return [part.strip() for part in text.split(" ; ") if part.strip()]
+    return [part.strip() for part in text.split(" ; ") if part.strip() and part.strip().lower() != NONE]
+
+
+def is_none(text):
+    """True when the sheet says outright that there was nothing, not that it wasn't recorded."""
+    return text.strip().lower() == NONE
 
 
 def host(url):
@@ -73,6 +80,7 @@ def gap(row):
     """Why this answer didn't recommend the business, and whether the sheet said so.
 
     Returns (None, False) when the answer did recommend it or that isn't known.
+    Never guesses cannot_serve: that needs the business's own terms.
     """
     if answer(row, "recommended") != "no":
         return None, False
@@ -81,15 +89,17 @@ def gap(row):
         return label, False
     if answer(row, "correct") == "no":
         return "wrong_fact", True
+    if is_none(cell(row, "recommended_instead")):
+        return "no_winner", True
     if not cell(row, "recommended_instead"):
-        return "unknown", True  # nobody recommended, or nobody recorded
+        return NOT_WORKED_OUT, True  # nobody recommended, or nobody recorded it
     if answer(row, "cited") == "yes":
         return "cited_not_chosen", True
     if answer(row, "mentioned") == "yes":
         return "named_not_chosen", True
     if answer(row, "mentioned") == "no" and answer(row, "cited") == "no":
         return "not_seen", True
-    return "unknown", True
+    return NOT_WORKED_OUT, True
 
 
 def tally(rows, field):
@@ -137,7 +147,7 @@ def report(rows, business, sites=(), rival_sites=(), top=10):
     brands, saved = Counter(), 0
     for r in open_rows:
         found = {b.lower(): b for b in items(cell(r, "brands_named"))}
-        saved += bool(found)
+        saved += bool(found) or is_none(cell(r, "brands_named"))
         for key in found:
             brands[key] += 1
     shown = {b.lower(): b for r in open_rows for b in items(cell(r, "brands_named"))}
@@ -157,7 +167,7 @@ def report(rows, business, sites=(), rival_sites=(), top=10):
              for n, q, g in missed[:top]]) + [""]
 
     pages, asked, behind = Counter(), defaultdict(set), defaultdict(set)
-    without = [r for r in open_rows if answer(r, "mentioned") == "no"]
+    without = [r for r in open_rows if answer(r, "mentioned") == "no" and gap(r)[0] != "cannot_serve"]
     for number, r in enumerate(without):
         for url in {page(u) for u in items(cell(r, "all_sources")) if not belongs(u, skip)}:
             pages[url] += 1
@@ -180,15 +190,16 @@ def report(rows, business, sites=(), rival_sites=(), top=10):
         label, worked_out = gap(r)
         if label:
             reasons[label].append(r)
-            guessed += worked_out
+            guessed += worked_out and label != NOT_WORKED_OUT
     if reasons:
         total = sum(len(g) for g in reasons.values())
         out += ["## Why answers left you out", "",
                 f"{total} answers didn't recommend you. Worked out from the other columns: {guessed}. "
-                "Check those before acting. `cannot_serve` isn't an opportunity.", ""]
+                "Check those before acting. `cannot_serve` isn't an opportunity and is never worked out. "
+                f"Fill the gap column for rows marked \"{NOT_WORKED_OUT}\".", ""]
         out += table(["Gap", "Answers", "Questions"], [
             [label, len(reasons[label]), len({cell(r, "question") for r in reasons[label]})]
-            for label in GAPS if label in reasons]) + [""]
+            for label in GAPS + (NOT_WORKED_OUT,) if label in reasons]) + [""]
 
     worded = [r for r in open_rows if cell(r, "wording").lower() in WORDINGS]
     if worded:
@@ -208,6 +219,9 @@ def report(rows, business, sites=(), rival_sites=(), top=10):
             out += ["No pair has answers for both wordings yet, so there's nothing to compare.", ""]
 
     notes = []
+    same = [r for r in kept if cell(r, "note").lower().startswith("same name")]
+    if same:
+        notes.append(f"{len(same)} answer(s) described another company with the same name. Check them for mix-ups.")
     split = defaultdict(Counter)
     for r in open_rows:
         split[tuple(cell(r, k) for k in ("question", "assistant") + MIXABLE)][answer(r, "mentioned")] += 1

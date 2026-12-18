@@ -14,6 +14,28 @@ If an AI assistant like ChatGPT gets your price wrong, search for that number on
 4. Write one sentence that makes sense on its own, with the units and conditions in it.
 5. Ask the question again once the change is live. Open the same source and check it too.
 
+## Before calling two prices different
+
+Two prices that look different are often both right. Before calling them a contradiction, line up each of these. The [page check](access.md) shows every price with the words around it, which often settles it.
+
+| Check | Example of two right prices |
+|---|---|
+| Billing period | $329 billed monthly and $199 a month billed yearly |
+| Plan or tier | Starter and Team |
+| Number of users, seats or items | Per seat and for a team of 10 |
+| Currency and region | $49 in the US and £45 in the UK |
+| Tax, fees and discounts | With or without VAT, setup fee, first-year offer |
+| Date | Before and after a price change |
+
+Call it wrong only when the claim and the source match on all of these and still disagree. If something can't be matched, say what's missing.
+
+Start your answer with a one-line verdict, such as "No, the price is wrong. The rest of the answer is right." Then add a short claim table.
+
+| The answer says | The page says | Verdict |
+|---|---|---|
+| $199 a month for Pro | $199 a month, billed yearly | Right, but it leaves out yearly billing |
+| Single sign-on on every plan | Single sign-on on Pro and above | Wrong |
+
 ## Example
 
 "Can my six contractors approve invoices without six paid accounts?" An assistant says yes and links to a help article about free viewers. Viewers can read invoices, but approving one needs a paid editor seat.
@@ -24,6 +46,6 @@ Opening hours get mixed up the same way. "The shop stays open until 4pm. Collect
 
 ## Ask your agent
 
-> Check this claim [paste] against [official page]. Look for an older version or one meant for another plan or place. Tell me where to act first, draft a correction using only verified facts and give me a question that would catch the same mistake again.
+> Check this claim [paste] against [official page]. Start with a one-line verdict and a claim table. Match billing period, plan, users, currency and tax before calling any price wrong. Look for an older version or one meant for another plan or place. Tell me where to act first, draft a correction using only verified facts and give me a question that would catch the same mistake again.
 
 Next recipe · [Repeat the same checks after a change](recheck.md)
