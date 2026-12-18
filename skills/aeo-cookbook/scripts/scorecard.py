@@ -16,6 +16,8 @@ from urllib.parse import parse_qsl, urlencode, urlsplit
 
 FIELDS = ("mentioned", "cited", "recommended")
 MIXABLE = ("model", "market", "language", "settings")
+GAPS = ("wrong_fact", "cannot_serve", "no_winner", "cited_not_chosen", "named_not_chosen", "not_seen", "unknown")
+WORDINGS = ("trade", "everyday")
 
 
 def cell(row, name):
@@ -65,6 +67,29 @@ def load(rows, business):
         repeats += len(same) - 1
         kept.append(same[0])
     return kept, repeats, conflicts
+
+
+def gap(row):
+    """Why this answer didn't recommend the business, and whether the sheet said so.
+
+    Returns (None, False) when the answer did recommend it or that isn't known.
+    """
+    if answer(row, "recommended") != "no":
+        return None, False
+    label = cell(row, "gap").lower().replace("-", "_").replace(" ", "_")
+    if label in GAPS:
+        return label, False
+    if answer(row, "correct") == "no":
+        return "wrong_fact", True
+    if not cell(row, "recommended_instead"):
+        return "unknown", True  # nobody recommended, or nobody recorded
+    if answer(row, "cited") == "yes":
+        return "cited_not_chosen", True
+    if answer(row, "mentioned") == "yes":
+        return "named_not_chosen", True
+    if answer(row, "mentioned") == "no" and answer(row, "cited") == "no":
+        return "not_seen", True
+    return "unknown", True
 
 
 def tally(rows, field):
@@ -150,7 +175,47 @@ def report(rows, business, sites=(), rival_sites=(), top=10):
             lines.append([u, n, len(asked[u]), len(covered)])
         out += table(["Page", "Answers", "Questions", "Running total"], lines) + [""]
 
+    reasons, guessed = defaultdict(list), 0
+    for r in open_rows:
+        label, worked_out = gap(r)
+        if label:
+            reasons[label].append(r)
+            guessed += worked_out
+    if reasons:
+        total = sum(len(g) for g in reasons.values())
+        out += ["## Why answers left you out", "",
+                f"{total} answers didn't recommend you. Worked out from the other columns: {guessed}. "
+                "Check those before acting. `cannot_serve` isn't an opportunity.", ""]
+        out += table(["Gap", "Answers", "Questions"], [
+            [label, len(reasons[label]), len({cell(r, "question") for r in reasons[label]})]
+            for label in GAPS if label in reasons]) + [""]
+
+    worded = [r for r in open_rows if cell(r, "wording").lower() in WORDINGS]
+    if worded:
+        sides = defaultdict(set)
+        for r in worded:
+            if cell(r, "pair"):
+                sides[cell(r, "pair")].add(cell(r, "wording").lower())
+        pairs = {p for p, s in sides.items() if len(s) == 2}
+        matched = [r for r in worded if cell(r, "pair") in pairs]
+        out += ["## Trade words and everyday words", ""]
+        if pairs:
+            out += [f"Only questions from the {len(pairs)} pair(s) asked both ways are compared.", ""]
+            out += table(["Wording", "Answers", "Named", "Recommended"], [
+                [w, len(g), tally(g, "mentioned"), tally(g, "recommended")]
+                for w in WORDINGS for g in [[r for r in matched if cell(r, "wording").lower() == w]]]) + [""]
+        else:
+            out += ["No pair has answers for both wordings yet, so there's nothing to compare.", ""]
+
     notes = []
+    split = defaultdict(Counter)
+    for r in open_rows:
+        split[tuple(cell(r, k) for k in ("question", "assistant") + MIXABLE)][answer(r, "mentioned")] += 1
+    disagree = sorted({key[0] for key, c in split.items() if c["yes"] and c["no"]})
+    if disagree:
+        notes.append(f"{len(disagree)} question(s) got different results when asked again under the same settings: "
+                     + "; ".join(disagree[:5]) + ("; and more" if len(disagree) > 5 else "")
+                     + ". Report them as counts, not yes or no.")
     if repeats:
         notes.append(f"Removed {repeats} repeated row(s).")
     if conflicts:

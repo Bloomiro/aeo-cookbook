@@ -12,7 +12,7 @@ You fixed the page and an AI assistant recommended you the next day. It might ha
    - **Is the wrong fact gone?** A repeat can reveal the error. If it does not recur, report “not observed in these checks” and give the count. Open the source again as well.
    - **Are we recommended more often?** For a first look at a large shift, consider 20 answers per period across several days. No count proves causation. If no baseline exists, start one now. See [why three isn't enough](measurement.md#how-many-answers-you-need).
 4. Compare mentions, citations, recommendations and correct answers separately. Show the counts beside the percentages.
-5. Check calls, bookings, trials or orders from AI links if you track them. Someone who saw you in an AI answer and phoned won't show up there, so ask new customers how they found you.
+5. Check calls, bookings, trials or orders from AI links if you [track them](ai-referrals.md). Someone who saw you in an AI answer and phoned won't show up there, so ask new customers how they found you.
 
 Even a clear change doesn't prove your edit caused it. If you can, track a similar question you didn't work on. If both moved, something else probably changed.
 

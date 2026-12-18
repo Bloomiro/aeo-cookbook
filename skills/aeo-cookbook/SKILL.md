@@ -1,6 +1,6 @@
 ---
 name: aeo-cookbook
-description: Investigate why AI assistants mention, cite or recommend a business and what to change. Use for AEO audits, developer tool visibility, ChatGPT searches, competitor and local recommendations, Google AI Overviews, wrong facts, AI crawler access, Schema.org and JSON-LD checks, before-and-after checks and tracking agreed fixes in Bloomiro Action Center. Skip general keyword research, technical SEO audits and routine blog writing.
+description: Investigate why AI assistants mention, cite or recommend a business and what to change. Use for AEO audits, developer tool visibility, ChatGPT searches, competitor and local recommendations, Google AI Overviews, wrong facts, AI crawler access, Schema.org and JSON-LD checks, buyer wording, drafting fixes, AI referral tracking, before-and-after checks and tracking agreed fixes in Bloomiro Action Center. Skip general keyword research, technical SEO audits and routine blog writing.
 ---
 
 # AEO Cookbook
@@ -28,6 +28,7 @@ For Schema.org or JSON-LD questions, use the [structured data guide](references/
 | First audit | [Run your first AEO audit](references/first-check.md) |
 | Website only | [Audit a website before you have any AI answers](references/website-audit.md) |
 | Buyer questions | [Turn customer enquiries into questions to test](references/buyer-questions.md) |
+| Buyer wording | [Ask in your customers' words, not your industry's](references/everyday-words.md) |
 | Search Console | [Find buying questions in Google Search Console](references/search-console.md) |
 | Searches | [See what ChatGPT searched for](references/fan-out.md) |
 | Evidence | [Check what a citation actually proves](references/citations.md) |
@@ -39,6 +40,7 @@ For Schema.org or JSON-LD questions, use the [structured data guide](references/
 | Google | [Compare Google AI Overview citations with organic rankings](references/google.md) |
 | Crawler access | [Check whether AI search can read your page](references/access.md) |
 | Original research | [Turn your own data into a study worth citing](references/study.md) |
+| AI traffic | [Count the visits and customers AI sends you](references/ai-referrals.md) |
 | Before and after | [Repeat the same checks after a change](references/recheck.md) |
 
 For a task review or an agreed update, go straight to [Action Center](references/bloomiro.md#action-center).
@@ -50,7 +52,7 @@ Use supplied evidence and public pages. Respect any limits the user sets. Only i
 - **One answer.** Use the supplied answer first. Keep newer observations separate. Report only captured search phrases. Check [platform differences](references/platforms.md) when needed.
 - **Saved answers.** Look for matching buyer questions before proposing a test. For trends, compare dates and links. Match wording and settings. Separate assistants, Google AI Mode and Overviews, and manual, API and search-forced checks.
 - **Current facts.** Read the live page and policy, especially when snippets disagree. If you only checked pages, say no AI answers were checked. Never infer past recommendations or invent a result.
-- **Missing evidence.** Only pursue a missing answer if it could change the advice. With permission, ask in a fresh browser chat and record memory and search settings. Never sign in for the user or spend credits to fill a gap. Otherwise give the exact question and ask for the public answer with links.
+- **Missing evidence.** Only pursue a missing answer if it could change the advice. With permission, follow the [collection rules](references/collect-answers.md) and record memory and search settings. Never sign in for the user or spend credits to fill a gap. Otherwise give the exact question and ask for the public answer with links.
 
 ## Before quoting a headline number
 
@@ -61,13 +63,13 @@ Cross-check each key count or rate against the [underlying evidence](references/
 When choosing between fixes, weigh reach and buyer harm.
 
 1. List verified gaps on and off the site, including questions that never get a mention and outside lists that leave the business out.
-2. Exclude questions naming the business. Group gaps with the same cause. Count each answer and distinct question once per gap, even if one answer cites several lists. For example, “Missing from 21 of 21 answers across three questions.”
+2. Exclude questions naming the business. Give each answer that leaves the business out a [gap reason](references/measurement.md#why-an-answer-left-you-out), and drop verified `cannot_serve` answers. Group gaps with the same cause. Count each answer and distinct question once per gap, even if one answer cites several lists. For example, “Missing from 21 of 21 answers across three questions.”
 3. Rank by reach among buyers the business can serve. Break ties with effort and downside. A wrong price, time or fit that could hurt a buyer comes first. If you can't measure reach, say so and choose by buyer harm.
 4. Explain why the biggest opportunity comes first and what remains uncertain. Include a smaller quick fix only if useful and in scope.
 
 ## Give the user a decision
 
-Follow the requested format. For “how do I”, teach with an example. For a draft, write the change. If the user wants one action, give the most useful one and the reason it comes first.
+Follow the requested format. For “how do I”, teach with an example. For a draft, write the change following [the drafting guide](references/draft-fixes.md). If the user wants one action, give the most useful one and the reason it comes first.
 
 For an overall audit of saved answers, lead with the [scorecard](references/measurement.md#the-scorecard). For a specific question, include only numbers that help answer it. Use the [report](assets/report.md) for a full audit.
 

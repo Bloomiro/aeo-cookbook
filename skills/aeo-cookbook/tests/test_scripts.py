@@ -198,6 +198,46 @@ class Scorecard(unittest.TestCase):
     def test_rows_without_an_id_are_separate_answers(self):
         self.assertIn("| ChatGPT | 2 |", scorecard.report([self.row(""), self.row("")], "Acme"))
 
+    def test_gap_labels_from_the_sheet_win(self):
+        self.assertEqual(scorecard.gap(self.row("1", gap="Cannot serve", recommended_instead="Fir")),
+                         ("cannot_serve", False))
+        self.assertEqual(scorecard.gap(self.row("1", recommended="yes", gap="not_seen")), (None, False))
+        self.assertEqual(scorecard.gap(self.row("1", recommended="unknown")), (None, False))
+
+    def test_gap_worked_out_in_order(self):
+        rival = {"recommended_instead": "Fir"}
+        self.assertEqual(scorecard.gap(self.row("1", correct="no", cited="yes", **rival))[0], "wrong_fact")
+        self.assertEqual(scorecard.gap(self.row("1", cited="yes", **rival))[0], "cited_not_chosen")
+        self.assertEqual(scorecard.gap(self.row("1", mentioned="yes", **rival))[0], "named_not_chosen")
+        self.assertEqual(scorecard.gap(self.row("1", **rival))[0], "not_seen")
+        self.assertEqual(scorecard.gap(self.row("1", mentioned="unknown", **rival))[0], "unknown")
+        self.assertEqual(scorecard.gap(self.row("1")), ("unknown", True))
+
+    def test_gap_table_skips_branded_questions(self):
+        rows = [self.row("1", recommended_instead="Fir"), self.row("2", gap="no_winner", question="who fits floors"),
+                self.row("3", question="Acme prices", recommended_instead="Fir"), self.row("4", recommended="yes")]
+        got = scorecard.report(rows, "Acme")
+        self.assertIn("2 answers didn't recommend you. Worked out from the other columns: 1.", got)
+        self.assertIn("| no_winner | 1 | 1 |", got)
+        self.assertIn("| not_seen | 1 | 1 |", got)
+
+    def test_wording_compares_matched_pairs_only(self):
+        rows = [self.row("1", wording="trade", pair="sso", mentioned="yes"),
+                self.row("2", wording="everyday", pair="sso"),
+                self.row("3", wording="trade", pair="lonely", mentioned="yes")]
+        got = scorecard.report(rows, "Acme")
+        self.assertIn("1 pair(s) asked both ways", got)
+        self.assertIn("| trade | 1 | 1 of 1 | 0 of 1 |", got)
+        self.assertIn("| everyday | 1 | 0 of 1 | 0 of 1 |", got)
+        unpaired = scorecard.report(rows[2:], "Acme")
+        self.assertIn("nothing to compare", unpaired)
+
+    def test_repeats_that_disagree_are_listed(self):
+        got = scorecard.report([self.row("1a", mentioned="yes"), self.row("1b"),
+                                self.row("2a", question="cheap rota", model="x"),
+                                self.row("2b", question="cheap rota", model="y", mentioned="yes")], "Acme")
+        self.assertIn("1 question(s) got different results when asked again under the same settings: best rota app.", got)
+
 
 if __name__ == "__main__":
     unittest.main()

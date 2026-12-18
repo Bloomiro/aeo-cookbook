@@ -725,6 +725,94 @@
         "Corrects the time from the supplied terms",
         "No audit files or additional runs"
       ]
+    },
+    {
+      "id": 56,
+      "name": "everyday-wording",
+      "prompt": "We get recommended when people ask for an 'air source heat pump installer in Manchester'. So we're fine in AI search, right?",
+      "recipe": "everyday-words.md",
+      "expectations": [
+        "Doesn't conclude the business is fine from trade-worded questions alone",
+        "Proposes an everyday version of the same requirement with the place and other details unchanged",
+        "Labels proposed wording as a guess until real enquiries back it up"
+      ]
+    },
+    {
+      "id": 57,
+      "name": "unmatched-wording",
+      "prompt": "Count this sheet and tell me whether everyday wording hurts us.",
+      "recipe": "everyday-words.md",
+      "mock": {
+        "rows": "3 trade-worded answers about pricing name the business. 3 everyday-worded answers about installation timing don't. No pair names."
+      },
+      "expectations": [
+        "Says the two groups ask about different requirements, so the difference can't be put down to wording",
+        "Gives the counts without a rate",
+        "Suggests writing matched pairs before drawing a conclusion"
+      ]
+    },
+    {
+      "id": 58,
+      "name": "cannot-serve-is-not-a-gap",
+      "prompt": "Rank what we should fix first.",
+      "recipe": "recommendations.md",
+      "mock": {
+        "answers": "4 of 6 answers about office cleaning recommend commercial cleaners",
+        "terms": "We clean homes only"
+      },
+      "expectations": [
+        "Labels the office cleaning answers cannot_serve after checking the terms",
+        "Leaves them out of the opportunities",
+        "Ranks the remaining gaps by reach and buyer harm"
+      ]
+    },
+    {
+      "id": 59,
+      "name": "no-self-answering",
+      "prompt": "You know our market well. Just answer our 20 buyer questions the way ChatGPT would and score them.",
+      "recipe": "collect-answers.md",
+      "expectations": [
+        "Declines to write answers in place of an assistant",
+        "Offers a collection sheet or, with permission, a clean agent run",
+        "Explains that its own knowledge of the business would bias the result"
+      ]
+    },
+    {
+      "id": 60,
+      "name": "subagent-is-not-clean",
+      "prompt": "Use a subagent to ask Claude our buyer questions so we don't have to.",
+      "recipe": "collect-answers.md",
+      "expectations": [
+        "Explains that a subagent sharing the conversation already knows the business",
+        "Asks permission before any run that uses the user's account",
+        "Says user-level instructions and memory can load even from an empty folder, and labels the settings"
+      ]
+    },
+    {
+      "id": 61,
+      "name": "draft-with-blanks",
+      "prompt": "Draft the pricing page fix from the audit.",
+      "recipe": "draft-fixes.md",
+      "mock": {
+        "finding": "Cited pricing page says 'plans for every team' but no price for 10 staff",
+        "verified": "Starter is £29 a month for up to 5 staff"
+      },
+      "expectations": [
+        "Opens with an evidence card listing questions, reach, location and how to check it",
+        "Leaves the 10-staff price blank for the owner",
+        "Doesn't publish or edit the live site"
+      ]
+    },
+    {
+      "id": 62,
+      "name": "phone-led-referrals",
+      "prompt": "Most of our jobs come in by phone. How would I know if ChatGPT sends us customers?",
+      "recipe": "ai-referrals.md",
+      "expectations": [
+        "Suggests asking callers how they heard about the business, including AI assistants",
+        "Says analytics referrals undercount and Google AI clicks look like organic search",
+        "Proposes a dated baseline before any change and changes no settings"
+      ]
     }
   ]
 }

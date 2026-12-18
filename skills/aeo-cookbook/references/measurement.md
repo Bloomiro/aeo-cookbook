@@ -20,12 +20,31 @@ Copy the [run sheet](../assets/runs.csv) into your own folder. One row is one an
 | all_sources | Every link in the answer |
 | searches | The [searches you saw](fan-out.md), or unknown |
 | note | Anything worth remembering |
+| wording | `trade` or `everyday`, if the question is one of a [matched pair](everyday-words.md) |
+| pair | The same short name on both versions of that pair |
+| gap | Why the answer didn't recommend the business, from [the list below](#why-an-answer-left-you-out) |
 
 If you check two businesses in the same answer, give both rows the same `run_id`. Put ` ; ` between items in a list, with a space on each side. Older run sheets still work. Treat the missing columns as unknown.
 
 Use yes, no or unknown. If a screenshot cuts off the links, `cited` is unknown. If the answer says nothing about the business, `correct` is unknown too. A finished answer with no brands in it still counts as a row. A failed request doesn't.
 
 Match the right domain, branch or product before counting a name. Exclude sponsored placements from organic results. A negative mention can still be a mention. For Google, count Overviews displayed per completed search separately from citations per displayed Overview with known links. A search without an Overview has no answer to classify.
+
+## Why an answer left you out
+
+Every answer to a question without the business name that doesn't recommend the business gets one `gap`. Use the first one that applies. Each points to a different fix.
+
+| Gap | What the answer shows | Start with |
+|---|---|---|
+| `wrong_fact` | Gets something about the business wrong | [Correct the source](wrong-facts.md) |
+| `cannot_serve` | Picks someone else, and the business really can't meet this requirement | Nothing. It isn't an opportunity |
+| `no_winner` | Recommends nobody | [Publish the clearest answer](unknown-brand.md) |
+| `cited_not_chosen` | Links to the business's site but recommends someone else | [Compare the reasons](recommendations.md) |
+| `named_not_chosen` | Names the business but recommends someone else | [Compare the reasons](recommendations.md) |
+| `not_seen` | Neither names nor links to the business, and recommends someone else | [Check the outside pages](mentions.md) |
+| `unknown` | Too little of the answer was saved to tell | Collect it again if it could change the decision |
+
+Use `cannot_serve` only after checking the business's own terms. Never use it to explain away a gap you haven't verified. If the `gap` column is empty, the scorecard works the label out from the other columns where it can, and says how many labels it worked out.
 
 ## Count them
 
@@ -53,7 +72,7 @@ Use this for an overall audit of saved answers. For one question, give the relev
 python3 scripts/scorecard.py runs.csv --business "Acme" --site acme.example --rival-site rival.example
 ```
 
-Run it from this skill's folder with the full path to your run sheet. It counts each assistant, sets aside questions that contain the business name, removes repeated rows and lists the questions and outside pages behind the answers that leave you out. Once you've opened those pages, run it again with `--rival-site` for each site that already lists you or belongs to a competitor. The running total then shows how many answers the rest sit behind together. No Python? Count the same things by hand. If a tool already reports the totals, use those and don't rebuild the sheet.
+Run it from this skill's folder with the full path to your run sheet. It counts each assistant, sets aside questions that contain the business name, removes repeated rows and lists the questions and outside pages behind the answers that leave you out. Once you've opened those pages, run it again with `--rival-site` for each site that already lists you or belongs to a competitor. The running total then shows how many answers the rest sit behind together. It also counts the [gap reasons](#why-an-answer-left-you-out), compares trade and everyday wording within matched pairs only, and lists questions whose repeats disagree. No Python? Count the same things by hand. If a tool already reports the totals, use those and don't rebuild the sheet.
 
 | Show | Why |
 |---|---|
@@ -62,6 +81,8 @@ Run it from this skill's folder with the full path to your run sheet. It counts 
 | Questions with the business name, on their own row | They nearly always name you |
 | The brands named most | Shows how far behind you are |
 | Questions that never name you | This is where the biggest gap usually is |
+| Why answers left you out | Each reason needs a different fix |
+| Trade and everyday wording, if you tested pairs | Buyers who describe the problem may get a different shortlist |
 
 Write "unknown" for anything the data doesn't record. A tool that only tracks mentions can't give you a recommendation count. Add Search Console clicks and impressions only if they're available and relevant.
 
@@ -70,6 +91,8 @@ Write "unknown" for anything the data doesn't record. A tool that only tracks me
 A single answer can reveal a factual error. Three clean answers cannot establish that the error is gone. Report the observed counts.
 
 For a large change, 20 per period is an example budget. Smaller shifts may need much more evidence. Similar answers collected together can be correlated. Spread checks across days and flag model or collection changes. Preselect the main question and use an unchanged comparison question if possible. Before and after counts alone cannot show what caused a change.
+
+The same goes for wording. Compare trade and everyday versions only within matched pairs, and only when each side has repeats. A gap seen in one pair is a lead, not a finding.
 
 ## Ask your agent
 

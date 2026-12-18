@@ -10,7 +10,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILL = ROOT / "skills" / "aeo-cookbook"
-GUIDES = {"full-audit.md", "developer-tools.md", "measurement.md", "platforms.md", "bloomiro.md", "structured-data.md"}
+GUIDES = {"full-audit.md", "developer-tools.md", "measurement.md", "platforms.md", "bloomiro.md", "structured-data.md",
+          "collect-answers.md", "draft-fixes.md"}
 PAGES = [p for p in ROOT.rglob("*.md") if ".git" not in p.parts]
 
 
@@ -55,8 +56,9 @@ class Cookbook(unittest.TestCase):
         guide = (SKILL / "references/full-audit.md").read_text()
         with (SKILL / "assets/questions.csv").open(newline="") as stream:
             fields = next(csv.reader(stream))
-        self.assertEqual(fields, "question_id question requirement assistant market language status run_id".split())
-        for target in ("questions.csv", "runs.csv", "developer-tools.md", "recheck.md", "report.md"):
+        self.assertEqual(fields, "question_id question requirement wording pair assistant market language status run_id".split())
+        for target in ("questions.csv", "runs.csv", "developer-tools.md", "recheck.md", "report.md",
+                       "everyday-words.md", "collect-answers.md", "draft-fixes.md", "ai-referrals.md"):
             self.assertIn(target + ")", guide)
         for entry in ("SKILL.md", "references/first-check.md"):
             self.assertIn("full-audit.md)", (SKILL / entry).read_text())

@@ -4,7 +4,7 @@ Choose [Codex](README.md#codex), [ChatGPT](#chatgpt), [Claude web](#claude-web) 
 
 Pick one way per agent. Installing the plugin and the `npx` version in Claude Code gives you the skill twice.
 
-The skill is Markdown, two templates and two optional Python scripts. One reads public pages and one counts your run sheet. There's nothing to build and no API key to add.
+The skill is Markdown, four templates and two optional Python scripts. One reads public pages and one counts your run sheet. There's nothing to build and no API key to add.
 
 ## Install from a local copy
 

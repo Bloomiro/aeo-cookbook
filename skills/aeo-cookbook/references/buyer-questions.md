@@ -21,4 +21,4 @@ Software companies can find good ones in cancelled trials and lost deals. "We le
 
 > Here are anonymised enquiries [paste]. Keep the words that change who gets hired or bought. Give me a table with the original line, the requirement, the question to test and where it came from. Flag any detail you added.
 
-Next recipe · [Run your first AEO audit](first-check.md)
+Next recipe · [Ask in your customers' words, not your industry's](everyday-words.md)

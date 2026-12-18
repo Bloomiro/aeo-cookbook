@@ -9,6 +9,10 @@
 
 Named most · [Brand and count, for the top few.]
 
+Why answers left you out · [Count for each gap reason. Keep `cannot_serve` apart and say how many labels were worked out.]
+
+Wording · [Trade versus everyday result within matched pairs, or "not tested".]
+
 **Biggest opportunity** · [The gap, the answers and questions it touches, buyer requirement, decisive evidence with link, material uncertainty.]
 
 **Do this next** · [Owner, exact location, one change or check, ready-to-use wording when verified. Why this first?]
@@ -42,6 +46,8 @@ If no answers were checked, replace both tables with the scope and proposed buye
 |---|---:|---:|---:|---:|
 | ChatGPT | 3 | 3 of 3 | 0 of 3 | 2 of 3 |
 | Gemini | 3 | 1 of 3 | 1 of 2, 1 unknown | 1 of 3 |
+
+Why answers left you out · 3 answers recommended someone else. 1 ChatGPT answer gave the wrong collection time (`wrong_fact`). 2 Gemini answers didn't name the shop (`not_seen`). Wording not tested.
 
 **Biggest opportunity** · A Saturday customer could arrive too late. All three ChatGPT answers give the wrong time, so this goes ahead of being left out of two Gemini answers. The answer says “Collect until 4pm” and links to the [directory](https://directory.example.com/cakes). It says the same thing. The [shop policy](https://shop.example.com/collection) says “Saturday collection ends at 2pm.” The link alone cannot establish what caused the error.
 

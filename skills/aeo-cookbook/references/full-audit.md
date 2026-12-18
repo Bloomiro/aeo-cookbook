@@ -19,13 +19,13 @@ Start with [real enquiries](buyer-questions.md) or [Search Console queries](sear
 | Choose | Which Leeds printer can check my file before I pay? | Proofing terms and cost |
 | Verify a claim | Does Elm Print check files for free? | Current terms for that service |
 
-Keep questions naming the business in a separate accuracy check. Add budget, alternatives, local or technical questions when they could change the shortlist. If buyers and vendors use different terms, try a matched pair changing only that phrase. Stop expanding when each distinct buying requirement is covered or marked missing. Avoid padding the set with paraphrases.
+Keep questions naming the business in a separate accuracy check. Add budget, alternatives, local or technical questions when they could change the shortlist. If buyers and the industry use different terms, write a [matched pair](everyday-words.md) for the main requirements, changing only the wording. Stop expanding when each distinct buying requirement is covered or marked missing. Avoid padding the set with paraphrases.
 
 ## Account for each question
 
-Use the [coverage sheet](../assets/questions.csv) for planned and observed checks. Give each exact question a stable ID. Repeat the row for each observation with its own run ID. Leave the run ID blank for missing or excluded checks. For each question and assistant, mark **observed**, **missing** or **out of scope**. Reuse matching answers first. If a decisive answer is missing, give the exact prompt and follow the [collection rules](../SKILL.md#use-the-evidence-you-have). Keep repeats separate and label conflicting results. Never simulate a buyer's answer yourself.
+Use the [coverage sheet](../assets/questions.csv) for planned and observed checks. Give each exact question a stable ID. Repeat the row for each observation with its own run ID. Leave the run ID blank for missing or excluded checks. For each question and assistant, mark **observed**, **missing** or **out of scope**. Reuse matching answers first. If a decisive answer is missing, give the exact prompt and follow the [collection rules](collect-answers.md). Ask the questions closest to a decision three times. Keep repeats separate and label conflicting results. Never simulate a buyer's answer yourself.
 
-Record observed answers in the [run sheet](../assets/runs.csv). Follow [measurement](measurement.md) for counts and [platform differences](platforms.md) for matching. Distinguish a mention, a link to the business and an actual recommendation. If the answer names three options but picks none, record no winner. Keep unavailable links unknown. Never enter a missing run as a negative result.
+Record observed answers in the [run sheet](../assets/runs.csv). Follow [measurement](measurement.md) for counts and [platform differences](platforms.md) for matching. Distinguish a mention, a link to the business and an actual recommendation. If the answer names three options but picks none, record no winner. Give every answer that doesn't recommend the business a [gap reason](measurement.md#why-an-answer-left-you-out). Keep unavailable links unknown. Never enter a missing run as a negative result.
 
 With no answers, complete the [website review](website-audit.md), show proposed questions and identify the first answer worth collecting. Omit scores and claims about who wins. With partial coverage, report the observed subset and show the gaps alongside it.
 
@@ -42,9 +42,9 @@ For example, Elm Print accepts orders before noon but promises pickup at 5 pm. A
 
 ## Decide and hand over
 
-Use the [ranking rules](../SKILL.md#pick-the-biggest-win). Put buyer harm first, then count unique eligible answers and questions affected by each fix. Show the evidence behind the top choice. When the evidence is weak, recommend a verification step. Leave out speculative work.
+Use the [ranking rules](../SKILL.md#pick-the-biggest-win). Put buyer harm first, then count unique eligible answers and questions affected by each fix. The gap reasons show which kind of fix each group needs. Show the evidence behind the top choice. When the evidence is weak, recommend a verification step. Leave out speculative work.
 
-Use the [one-page report](../assets/report.md). Add supporting detail only where it changes a decision. For each additional finding give the affected question, evidence, uncertainty, owner, exact change and completion check. If two fixes compete, explain why the second can wait. If nothing warrants a change, say what evidence would reopen the question.
+Use the [one-page report](../assets/report.md). Add supporting detail only where it changes a decision. For each additional finding give the affected question, evidence, uncertainty, owner, exact change and completion check. If two fixes compete, explain why the second can wait. If nothing warrants a change, say what evidence would reopen the question. Draft fixes only when asked, using the [drafting guide](draft-fixes.md). If there's no count of AI referrals yet, suggest [starting one](ai-referrals.md) before anything ships.
 
 For a reusable audit, save the relevant files below in a new private folder in the user's working directory, unless they requested chat only. Keep the folder outside public repositories. Keep earlier runs intact.
 
@@ -55,6 +55,7 @@ For a reusable audit, save the relevant files below in a new private folder in t
 | runs.csv | Existing run sheet, one row per observed answer |
 | evidence.md | Run IDs, dated links, short supporting quotes and conflicting facts |
 | improvements.md | Ranked actions and acceptance checks, if any |
-| recheck.md | Exact prompts, settings, baseline, review trigger and what would count as improvement |
+| fixes/ | Drafts the user asked for, one file each, in ranked order |
+| recheck.md | Exact prompts, settings, baseline, referral baseline, shipped fixes with dates, review trigger and what would count as improvement |
 
 Before finishing, reconcile the report with the run IDs. Can someone tell what was never checked, reproduce each count and repeat the [same test](recheck.md)? Verify the edit separately from any later change in recommendations.
